@@ -15,9 +15,9 @@ import org.springframework.core.io.ClassPathResource;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;
 
@@ -37,18 +37,18 @@ public class GoogleDriveConfig {
 
         GoogleCredentials credentials;
 
-        // Carrega as credenciais do Google Drive
-        try (InputStream credentialsStream =
-                     openCredentialsStream(credentialsBase64, credentialsPath)) {
+        try (InputStream stream = openCredentialsStream(
+                credentialsBase64,
+                credentialsPath
+        )) {
 
             credentials = GoogleCredentials
-                    .fromStream(credentialsStream)
+                    .fromStream(stream)
                     .createScoped(
                             Collections.singletonList(DriveScopes.DRIVE_FILE)
                     );
         }
 
-        // Cria o cliente do Google Drive
         return new Drive.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
                 GsonFactory.getDefaultInstance(),
@@ -59,70 +59,72 @@ public class GoogleDriveConfig {
     }
 
     private InputStream openCredentialsStream(
-            String credentialsBase64,
+            String credentialsValue,
             String credentialsPath
-    ) throws IOException {
+    ) throws Exception {
 
-        // 1. Railway: utiliza as credenciais armazenadas em Base64
-        if (credentialsBase64 != null && !credentialsBase64.isBlank()) {
+        // 1. Railway: aceita JSON original ou Base64
+        if (credentialsValue != null && !credentialsValue.isBlank()) {
 
+            String value = credentialsValue.trim();
+
+            // Se começar com {, é JSON original
+            if (value.startsWith("{")) {
+
+                return new ByteArrayInputStream(
+                        value.getBytes(StandardCharsets.UTF_8)
+                );
+            }
+
+            // Caso contrário, tenta decodificar Base64
             try {
 
-                String normalizedBase64 = credentialsBase64.replaceAll("\\s+", "");
+                String normalized = value.replaceAll("\\s+", "");
 
-                byte[] credentialsBytes = Base64.getDecoder()
-                        .decode(normalizedBase64);
+                byte[] decoded = Base64.getDecoder().decode(normalized);
 
-                return new ByteArrayInputStream(credentialsBytes);
+                return new ByteArrayInputStream(decoded);
 
             } catch (IllegalArgumentException e) {
 
                 throw new IllegalStateException(
-                        "A variável GOOGLE_CREDENTIALS_BASE64 não contém um Base64 válido.",
+                        "Credenciais do Google Drive não são JSON nem Base64 válido.",
                         e
                 );
             }
         }
 
-        // 2. Local: utiliza o caminho configurado no application.properties
+        // 2. Localmente: utiliza o arquivo do projeto
         String path = (credentialsPath == null || credentialsPath.isBlank())
                 ? "src/main/resources/elite-garden-516313-d7-4c56129cae7d.json"
                 : credentialsPath.trim();
 
-        // Caminho classpath
         if (path.startsWith("classpath:")) {
 
             String resource = path.substring("classpath:".length());
 
-            ClassPathResource classPathResource =
-                    new ClassPathResource(resource);
+            ClassPathResource file = new ClassPathResource(resource);
 
-            if (!classPathResource.exists()) {
-
+            if (!file.exists()) {
                 throw new FileNotFoundException(
-                        "Arquivo de credenciais não encontrado no classpath: " + resource
+                        "Credenciais não encontradas: " + resource
                 );
             }
 
-            return classPathResource.getInputStream();
+            return file.getInputStream();
         }
 
-        // Caminho dentro de src/main/resources
         if (path.startsWith("src/main/resources/")) {
 
             String resource = path.substring("src/main/resources/".length());
 
-            ClassPathResource classPathResource =
-                    new ClassPathResource(resource);
+            ClassPathResource file = new ClassPathResource(resource);
 
-            if (classPathResource.exists()) {
-                return classPathResource.getInputStream();
+            if (file.exists()) {
+                return file.getInputStream();
             }
-
-            return new FileInputStream(path);
         }
 
-        // Caminho absoluto ou outro caminho físico
         return new FileInputStream(path);
     }
 }
