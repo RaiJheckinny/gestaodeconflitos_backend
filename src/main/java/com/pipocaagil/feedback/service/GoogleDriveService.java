@@ -1,24 +1,23 @@
 package com.pipocaagil.feedback.service;
 
 import com.google.api.client.http.InputStreamContent;
-import com.google.api.client.util.Value;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
+import com.google.api.services.drive.model.Permission;
 import com.pipocaagil.feedback.occurrences.dto.FileDTO;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import com.google.api.services.drive.model.Permission;
 
 import java.io.IOException;
 import java.util.Collections;
-import java.util.Map;
 
 @Service
 public class GoogleDriveService {
 
     private final Drive driveClient;
 
-    @Value("${google.drive.folder-id}")
+    @Value("${google.drive.folder-id:}")
     private String folderId;
 
     public GoogleDriveService(Drive driveClient) {
@@ -34,7 +33,7 @@ public class GoogleDriveService {
                 ? multipartFile.getContentType()
                 : "application/octet-stream";
 
-        com.google.api.services.drive.model.File fileMetadata = new com.google.api.services.drive.model.File();
+        File fileMetadata = new File();
         fileMetadata.setName(originalName);
         if (folderId != null && !folderId.isBlank()) {
             fileMetadata.setParents(Collections.singletonList(folderId));
@@ -46,7 +45,7 @@ public class GoogleDriveService {
         );
         mediaContent.setLength(multipartFile.getSize());
 
-        com.google.api.services.drive.model.File uploaded = driveClient.files()
+        File uploaded = driveClient.files()
                 .create(fileMetadata, mediaContent)
                 .setFields("id, name, webViewLink, webContentLink")
                 .setSupportsAllDrives(true)
