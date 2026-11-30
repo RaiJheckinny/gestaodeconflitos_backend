@@ -11,10 +11,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
-import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 @Configuration
@@ -22,19 +20,37 @@ public class GoogleDriveConfig {
 
     @Bean
     public Drive googleDriveClient(
-            @Value("${google.drive.credentials-json}") String credentialsJson) throws Exception {
+            @Value("${google.drive.credentials-path:classpath:service-account.json}") String credentialsPath
+    ) throws Exception {
+        String path = (credentialsPath == null || credentialsPath.isBlank())
+                ? "classpath:service-account.json"
+                : credentialsPath.trim();
 
-        try (InputStream in = new ByteArrayInputStream(credentialsJson.getBytes(StandardCharsets.UTF_8))) {
-            GoogleCredentials credentials = GoogleCredentials.fromStream(in)
-                    .createScoped(DriveScopes.all());
+        InputStream credentialsStream;
 
-            return new Drive.Builder(
-                    GoogleNetHttpTransport.newTrustedTransport(),
-                    GsonFactory.getDefaultInstance(),
-                    new HttpCredentialsAdapter(credentials)
-            )
-                    .setApplicationName("FeedbackApp")
-                    .build();
+        if (path.startsWith("classpath:")) {
+            String resource = path.substring("classpath:".length());
+            credentialsStream = new ClassPathResource(resource).getInputStream();
+        } else if (path.startsWith("src/main/resources/")) {
+            String resource = path.substring("src/main/resources/".length());
+            ClassPathResource classPathResource = new ClassPathResource(resource);
+            credentialsStream = classPathResource.exists()
+                    ? classPathResource.getInputStream()
+                    : new FileInputStream(path);
+        } else {
+            credentialsStream = new FileInputStream(path);
         }
+
+        GoogleCredentials credentials = GoogleCredentials
+                .fromStream(credentialsStream)
+                .createScoped(Collections.singletonList(DriveScopes.DRIVE_FILE));
+
+        return new Drive.Builder(
+                GoogleNetHttpTransport.newTrustedTransport(),
+                GsonFactory.getDefaultInstance(),
+                new HttpCredentialsAdapter(credentials)
+        )
+                .setApplicationName("PontoComum API")
+                .build();
     }
 }
