@@ -143,8 +143,8 @@ public class OccurrenceService {
         occurrenceRepository.save(occurrence);
     }
 
-    public void upadatNumberConflit (NotificationUUIDDTO id, Integer numberConflit){
-        Occurrence occurrence = occurrenceRepository.findByProtocol(id.id()).orElse(null);
-        occurrence.setNumberConflit(numberConflit);
+    public void upadatNumberConflit (NumberConflitDTO numberConflit){
+        Occurrence occurrence = occurrenceRepository.findByProtocol(numberConflit.id()).orElse(null);
+        occurrence.setNumberConflit(numberConflit.numberConflit());
     }
 }

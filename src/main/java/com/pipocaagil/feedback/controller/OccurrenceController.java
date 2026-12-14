@@ -1,9 +1,6 @@
 package com.pipocaagil.feedback.controller;
 
-import com.pipocaagil.feedback.occurrences.dto.CreateOccurrenceDto;
-import com.pipocaagil.feedback.occurrences.dto.RecoveryOccurrenceDto;
-import com.pipocaagil.feedback.occurrences.dto.RecoveryUUIDDto;
-import com.pipocaagil.feedback.occurrences.dto.UuidOccurrenceDto;
+import com.pipocaagil.feedback.occurrences.dto.*;
 import com.pipocaagil.feedback.service.OccurrenceService;
 import com.pipocaagil.feedback.users.dto.CreateUserDto;
 import com.pipocaagil.feedback.users.dto.EmailUserDTO;
@@ -54,8 +51,8 @@ public class OccurrenceController {
     }
 
     @PostMapping("/perfil/upadatNumberConflit")
-    public ResponseEntity<Void> upadatNumberConflit(@RequestBody NotificationUUIDDTO id, @RequestParam Integer numberConflit) {
-        occurrenceService.upadatNumberConflit(id, numberConflit);
+    public ResponseEntity<Void> upadatNumberConflit(@RequestBody NumberConflitDTO numberConflit) {
+        occurrenceService.upadatNumberConflit(numberConflit);
 
         return new ResponseEntity<>(HttpStatus.OK);
     }
