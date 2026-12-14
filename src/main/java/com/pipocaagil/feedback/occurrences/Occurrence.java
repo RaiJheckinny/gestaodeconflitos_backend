@@ -1,5 +1,6 @@
 package com.pipocaagil.feedback.occurrences;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.pipocaagil.feedback.occurrences.dto.DateStatus;
 import com.pipocaagil.feedback.occurrences.dto.DateStatusName;
 import com.pipocaagil.feedback.occurrences.dto.FileDTO;
@@ -36,6 +37,7 @@ public class Occurrence {
     @Column(nullable = false)
     private String description;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "occurrence", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<File> listFile = new ArrayList<>();
 

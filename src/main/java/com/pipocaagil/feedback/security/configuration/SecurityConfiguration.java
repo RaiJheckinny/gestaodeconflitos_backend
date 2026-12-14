@@ -38,7 +38,7 @@ public class SecurityConfiguration {
             "/users/perfil/notification/getAll",
             "/users/perfil/updateSent",
             "/users/perfil/upadatSentStartup",
-            "/users/perfil/occurrence/upload-drive"
+            "/users/perfil/upadatNumberConflit"
     };
 
     // Endpoints que só podem ser acessador por usuários com permissão de cliente
