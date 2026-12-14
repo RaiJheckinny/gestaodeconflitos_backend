@@ -41,16 +41,11 @@ public class Occurrence {
     @OneToMany(mappedBy = "occurrence", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<File> listFile = new ArrayList<>();
 
-    public void addFile(File file) {
-        file.setOccurrence(this);
-        this.listFile.add(file);
-    }
-
-
     @OneToMany(
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @JsonIgnore
     @JoinColumn(name = "occurrence_id")
     private List<DateStatus> status = new ArrayList<>();
 
