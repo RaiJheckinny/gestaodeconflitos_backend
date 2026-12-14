@@ -54,7 +54,7 @@ public class OccurrenceController {
     }
 
     @PostMapping("/perfil/upadatNumberConflit")
-    public ResponseEntity<Void> upadatNumberConflit(@RequestBody NotificationUUIDDTO id,Integer numberConflit) {
+    public ResponseEntity<Void> upadatNumberConflit(@RequestBody NotificationUUIDDTO id, @RequestParam Integer numberConflit) {
         occurrenceService.upadatNumberConflit(id, numberConflit);
 
         return new ResponseEntity<>(HttpStatus.OK);

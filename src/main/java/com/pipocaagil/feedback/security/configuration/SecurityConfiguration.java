@@ -37,8 +37,8 @@ public class SecurityConfiguration {
             "/users/perfil/occurrence/submissionforreview",
             "/users/perfil/notification/getAll",
             "/users/perfil/updateSent",
-            "/users/perfil/upadatSentStartup",
-            "/users/perfil/upadatNumberConflit"
+            "/users/perfil/upadatSentStartup"
+
     };
 
     // Endpoints que só podem ser acessador por usuários com permissão de cliente
@@ -52,6 +52,7 @@ public class SecurityConfiguration {
             "/users/test/administrator",
             "/mediation/perfil/occurrence/getAllOccurrence",
             "/mediation/perfil/upateOcurrenceAtivo",
+            "/users/perfil/upadatNumberConflit"
     };
 
     @Bean
