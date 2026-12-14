@@ -146,5 +146,6 @@ public class OccurrenceService {
     public void upadatNumberConflit (NumberConflitDTO numberConflit){
         Occurrence occurrence = occurrenceRepository.findByProtocol(numberConflit.id()).orElse(null);
         occurrence.setNumberConflit(numberConflit.numberConflit());
+        occurrenceRepository.save(occurrence);
     }
 }

@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public record NumberConflitDTO (
         UUID id,
-        Integer numberConflit
+        int numberConflit
 ){
 
 }
