@@ -13,6 +13,7 @@ import com.pipocaagil.feedback.users.User;
 import com.pipocaagil.feedback.users.dto.CreateUserDto;
 import com.pipocaagil.feedback.users.dto.EmailUserDTO;
 import com.pipocaagil.feedback.users.dto.LoginUserDto;
+import com.pipocaagil.feedback.users.dto.NotificationUUIDDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -140,5 +141,10 @@ public class OccurrenceService {
         mediator.getNotification().add(0, notification);
 
         occurrenceRepository.save(occurrence);
+    }
+
+    public void upadatNumberConflit (NotificationUUIDDTO id, Integer numberConflit){
+        Occurrence occurrence = occurrenceRepository.findByProtocol(id.id()).orElse(null);
+        occurrence.setNumberConflit(numberConflit);
     }
 }

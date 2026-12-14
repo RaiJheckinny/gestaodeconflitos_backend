@@ -7,6 +7,7 @@ import com.pipocaagil.feedback.occurrences.dto.UuidOccurrenceDto;
 import com.pipocaagil.feedback.service.OccurrenceService;
 import com.pipocaagil.feedback.users.dto.CreateUserDto;
 import com.pipocaagil.feedback.users.dto.EmailUserDTO;
+import com.pipocaagil.feedback.users.dto.NotificationUUIDDTO;
 import com.pipocaagil.feedback.users.dto.RecoveryUserDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -50,5 +51,12 @@ public class OccurrenceController {
     public ResponseEntity<List<RecoveryOccurrenceDto>> getAllOccurrence(EmailUserDTO emailUserDTO) {
         List<RecoveryOccurrenceDto> recoveryOccurrenceDto = occurrenceService.getOccurrenceAll(emailUserDTO.email());
         return new ResponseEntity<>(recoveryOccurrenceDto, HttpStatus.OK);
+    }
+
+    @PostMapping("/perfil/upadatNumberConflit")
+    public ResponseEntity<Void> upadatNumberConflit(@RequestBody NotificationUUIDDTO id,Integer numberConflit) {
+        occurrenceService.upadatNumberConflit(id, numberConflit);
+
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }
