@@ -45,7 +45,7 @@ public class Occurrence {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    @JsonIgnore
+
     @JoinColumn(name = "occurrence_id")
     private List<DateStatus> status = new ArrayList<>();
 
